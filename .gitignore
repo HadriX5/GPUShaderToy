@@ -1,0 +1,8 @@
+/build/
+/tmp/
+.DS_Store
+!resources/**/**
+*.obj
+*.mtl
+test/imgui.ini
+/test/result

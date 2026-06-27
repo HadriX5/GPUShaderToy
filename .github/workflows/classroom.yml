@@ -1,0 +1,241 @@
+name: Autograding Tests
+on:
+  - push
+  - workflow_dispatch
+  - repository_dispatch
+env:
+  TOLERANCE: 5
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libglew-dev libglfw3-dev libglm-dev nlohmann-json3-dev xvfb xauth python3-pip
+
+      - name: Configure CMake
+        run: cmake -S . -B build
+
+      - name: Build
+        run: cmake --build build -- -j$(nproc)
+
+      - name: Prepare output folder
+        run: mkdir -p test/result
+
+      - name: Un cub amb el shader de color
+        id: scene_1cub
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Un cub amb el shader de color
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/1cub.json --reference test/reference/1cub.png --out test/result/1cub_result.png --diff-out test/result/1cub_diff.png --json-out test/result/1cub_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] 1cub"
+          expected-output: '\[PASS\] 1cub'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Dos cubs amb el shader de color
+        id: scene_2cubsColor
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Dos cubs amb el shader de color
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/2cubsColor.json --reference test/reference/2cubsColor.png --out test/result/2cubsColor_result.png --diff-out test/result/2cubsColor_diff.png --json-out test/result/2cubsColor_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] 2cubsColor"
+          expected-output: '\[PASS\] 2cubsColor'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Dos cubs amb el shader de textura
+        id: scene_2cubsTexture
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Dos cubs amb el shader de textura
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/2cubsTexture.json --reference test/reference/2cubsTexture.png --out test/result/2cubsTexture_result.png --diff-out test/result/2cubsTexture_diff.png --json-out test/result/2cubsTexture_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] 2cubsTexture"
+          expected-output: '\[PASS\] 2cubsTexture'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Un cub amb el shader de material
+        id: scene_1cubMaterial
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Un cub amb el shader de material
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/1cubMaterial.json --reference test/reference/1cubMaterial.png --out test/result/1cubMaterial_result.png --diff-out test/result/1cubMaterial_diff.png --json-out test/result/1cubMaterial_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] 1cubMaterial"
+          expected-output: '\[PASS\] 1cubMaterial'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Dos cubs amb el shader de material, amb materials diferents
+        id: scene_2cubsMaterialsDiff
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Dos cubs amb el shader de material, amb materials diferents
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/2cubsMaterialsDiff.json --reference test/reference/2cubsMaterialsDiff.png --out test/result/2cubsMaterialsDiff_result.png --diff-out test/result/2cubsMaterialsDiff_diff.png --json-out test/result/2cubsMaterialsDiff_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] 2cubsMaterialsDiff"
+          expected-output: '\[PASS\] 2cubsMaterialsDiff'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Tres cubs amb el shader de material, amb materials diferents
+        id: scene_3cubsMaterialsDiff
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Tres cubs amb el shader de material, amb materials diferents
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/3cubsMaterialsDiff.json --reference test/reference/3cubsMaterialsDiff.png --out test/result/3cubsMaterialsDiff_result.png --diff-out test/result/3cubsMaterialsDiff_diff.png --json-out test/result/3cubsMaterialsDiff_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] 3cubsMaterialsDiff"
+          expected-output: '\[PASS\] 3cubsMaterialsDiff'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Dos cubs amb shaders diferents, un amb shader de color i l'altre amb shader de textura
+        id: scene_2cubs
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Dos cubs amb shaders diferents, un amb shader de color i l'altre amb shader de textura
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/2cubs.json --reference test/reference/2cubs.png --out test/result/2cubs_result.png --diff-out test/result/2cubs_diff.png --json-out test/result/2cubs_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] 2cubs"
+          expected-output: '\[PASS\] 2cubs'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Dos cubs amb shaders diferents, un amb shader de color i l'altre amb el de material
+        id: scene_2cubsColorMaterial
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Dos cubs amb shaders diferents, un amb shader de color i l'altre amb el de material
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/2cubsColorMaterial.json --reference test/reference/2cubsColorMaterial.png --out test/result/2cubsColorMaterial_result.png --diff-out test/result/2cubsColorMaterial_diff.png --json-out test/result/2cubsColorMaterial_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] 2cubsColorMaterial"
+          expected-output: '\[PASS\] 2cubsColorMaterial'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Tres cubs amb shaders diferents, un amb shader de color, un amb shader de textura i el tercer amb shader de normals
+        id: scene_3cubs
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Tres cubs amb shaders diferents, un amb shader de color, un amb shader de textura i el tercer amb shader de normals
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/3cubs.json --reference test/reference/3cubs.png --out test/result/3cubs_result.png --diff-out test/result/3cubs_diff.png --json-out test/result/3cubs_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] 3cubs"
+          expected-output: '\[PASS\] 3cubs'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Quatre cubs amb shaders diferents, un amb shader de color, un amb shader de textura, un amb shader de normals i un amb shader Phong
+        id: scene_4cubs
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Quatre cubs amb shaders diferents, un amb shader de color, un amb shader de textura, un amb shader de normals i un amb shader Phong
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/4cubs.json --reference test/reference/4cubs.png --out test/result/4cubs_result.png --diff-out test/result/4cubs_diff.png --json-out test/result/4cubs_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] 4cubs"
+          expected-output: '\[PASS\] 4cubs'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Una mesh carregada des d'un model amb el shader de Phong
+        id: scene_meshPhong
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Una mesh carregada des d'un model amb el shader de Phong
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/meshPhong.json --reference test/reference/meshPhong.png --out test/result/meshPhong_result.png --diff-out test/result/meshPhong_diff.png --json-out test/result/meshPhong_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] meshPhong"
+          expected-output: '\[PASS\] meshPhong'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Una mesh carregada des d'un model textura integrada
+        id: scene_meshPhongTextureOnly
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Una mesh carregada des d'un model amb textura integrada
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/meshPhongTextureOnly.json --reference test/reference/meshPhongTextureOnly.png --out test/result/meshPhongTextureOnly_result.png --diff-out test/result/meshPhongTextureOnly_diff.png --json-out test/result/meshPhongTextureOnly_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] meshPhongTextureOnly"
+          expected-output: '\[PASS\] meshPhongTextureOnly'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Una mesh carregada des d'un model textura integrada amb Phong
+        id: scene_meshPhongTexturePhong
+        uses: classroom-resources/autograding-io-grader@v1
+        with:
+          test-name: Una mesh carregada des d'un model amb textura integrada i Phong
+          command: >-
+            mkdir -p test/result &&
+            xvfb-run -a ./build/P2-GPUShaderToy --scene test/scenes/meshPhongTexturePhong.json --reference test/reference/meshPhongTexturePhong.png --out test/result/meshPhongTexturePhong_result.png --diff-out test/result/meshPhongTexturePhong_diff.png --json-out test/result/meshPhongTexturePhong_result.json --tolerance ${{ env.TOLERANCE }} &&
+            echo "[PASS] meshPhongTexturePhong"
+          expected-output: '\[PASS\] meshPhongTexturePhong'
+          comparison-method: regex
+          timeout: 120
+          max-score: 1
+
+      - name: Upload rendering results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: classroom-rendering-results
+          path: test/result
+
+      - name: Autograding Reporter
+        if: always()
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          SCENE_1CUB_RESULTS: "${{ steps.scene_1cub.outputs.result }}"
+          SCENE_2CUBSCOLOR_RESULTS: "${{ steps.scene_2cubsColor.outputs.result }}"
+          SCENE_2CUBSTEXTURE_RESULTS: "${{ steps.scene_2cubsTexture.outputs.result }}"
+          SCENE_1CUBMATERIAL_RESULTS: "${{ steps.scene_1cubMaterial.outputs.result }}"
+          SCENE_2CUBSMATERIALSDIFF_RESULTS: "${{ steps.scene_2cubsMaterialsDiff.outputs.result }}"
+          SCENE_3CUBSMATERIALSDIFF_RESULTS: "${{ steps.scene_3cubsMaterialsDiff.outputs.result }}"
+          SCENE_2CUBS_RESULTS: "${{ steps.scene_2cubs.outputs.result }}"
+          SCENE_2CUBSCOLORMATERIAL_RESULTS: "${{ steps.scene_2cubsColorMaterial.outputs.result }}"
+          SCENE_3CUBS_RESULTS: "${{ steps.scene_3cubs.outputs.result }}"
+          SCENE_4CUBS_RESULTS: "${{ steps.scene_4cubs.outputs.result }}"
+          SCENE_MESHPHONG_RESULTS: "${{ steps.scene_meshPhong.outputs.result }}"
+          SCENE_MESHPHONGTEXTUREONLY_RESULTS: "${{ steps.scene_meshPhongTextureOnly.outputs.result }}"
+          SCENE_MESHPHONGTEXTUREPHONG_RESULTS: "${{ steps.scene_meshPhongTexturePhong.outputs.result }}"
+        with:
+          runners: scene_1cub,scene_2cubsColor,scene_2cubsTexture,scene_1cubMaterial,scene_2cubsMaterialsDiff,scene_3cubsMaterialsDiff,scene_2cubs,scene_2cubsColorMaterial,scene_3cubs,scene_4cubs,scene_meshPhong,scene_meshPhongTextureOnly,scene_meshPhongTexturePhong

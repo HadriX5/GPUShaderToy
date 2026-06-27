@@ -1,0 +1,3 @@
+# requirements.txt per al script de testing HTML
+jinja2
+pillow

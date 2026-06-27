@@ -1,0 +1,90 @@
+# Workflow per compilar el projecte (i opcionalment executar tests)
+name: Build and (optionally) Test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ libglew-dev libglfw3-dev libglm-dev nlohmann-json3-dev xvfb python3-pip
+
+      - name: Configure CMake
+        run: |
+          cmake -S . -B build
+
+      - name: Build
+        run: |
+          cmake --build build -- -j$(nproc)
+
+      # - name: Run a single test manually (exemple)
+      #   run: |
+      #     ./build/P2-GPUShaderToy --scene resources/scenes/3cubs.json --reference resources/expected/3cubs.png --diff-out test_outputs/3cubs_diff.png --out test_outputs/3cubs_result.png --json-out test_outputs/3cubs_result.json
+      #   continue-on-error: false
+
+      - name: Install Python test dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r test/requirements.txt
+
+      - name: Run rendering tests
+        run: |
+          mkdir -p test/result
+          xvfb-run -a python3 test/test_rendering.py \
+            --scenes-folder test/scenes \
+            --expected-folder test/reference \
+            --bin ./build/P2-GPUShaderToy \
+            --out-folder test/result --tolerance 5
+
+      - name: Upload test report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: test/result
+
+      - name: Publish test summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          summary_path = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          report_path = Path("test/result/report.html")
+
+          lines = []
+          lines.append("## Rendering Test Summary\n")
+
+          if not report_path.exists():
+              lines.append("- Report not generated.\n")
+              lines.append("- Check job logs for test execution errors.\n")
+          else:
+              html = report_path.read_text(encoding="utf-8", errors="replace")
+              total = re.search(r"<b>Total tests:</b>\s*(\d+)", html)
+              passed = re.search(r"<b>Passed:</b>\s*<span class=\"pass\">(\d+)</span>", html)
+              failed = re.search(r"<b>Failed:</b>\s*<span class=\"fail\">(\d+)</span>", html)
+
+              t = total.group(1) if total else "?"
+              p = passed.group(1) if passed else "?"
+              f = failed.group(1) if failed else "?"
+
+              lines.append(f"- Total: **{t}**\n")
+              lines.append(f"- Passed: **{p}**\n")
+              lines.append(f"- Failed: **{f}**\n")
+              lines.append("\n")
+              lines.append("Full HTML report and images are available in artifact **test-report**.\n")
+
+          summary_path.write_text("".join(lines), encoding="utf-8")
+          PY

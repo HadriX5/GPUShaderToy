@@ -1,0 +1,103 @@
+{
+  "backgroundColor": [0.05, 0.07, 0.11],
+  "camera": {
+    "lookFrom": [2.2, 1.6, 5.0],
+    "lookAt": [0.0, 0.55, 0.0],
+    "vup": [0.0, 1.0, 0.0],
+    "vfov": 55.0,
+    "znear": 0.1,
+    "zfar": 100.0
+  },
+  "lighting": {
+    "globalAmbientLight": [0.06, 0.06, 0.06],
+    "lights": [
+      {
+        "type": "POINTLIGHT",
+        "position": [3.5, 4.0, 2.5],
+        "Ia": [0.08, 0.08, 0.08],
+        "Id": [0.95, 0.88, 0.82],
+        "Is": [1.0, 1.0, 1.0],
+        "a": 1.0,
+        "b": 0.02,
+        "c": 0.01,
+        "enabled": true
+      },
+      {
+        "type": "POINTLIGHT",
+        "position": [-3.2, 3.2, -1.8],
+        "Ia": [0.05, 0.05, 0.06],
+        "Id": [0.70, 0.78, 0.95],
+        "Is": [0.9, 0.95, 1.0],
+        "a": 1.0,
+        "b": 0.03,
+        "c": 0.01,
+        "enabled": true
+      }
+    ]
+  },
+  "materials": [
+    {
+      "name": "mat_color",
+      "type": "DEFAULT",
+      "ka": [0.10, 0.08, 0.08],
+      "kd": [0.80, 0.25, 0.22],
+      "ks": [0.45, 0.45, 0.45],
+      "shininess": 28.0,
+      "opacity": 1.0,
+      "shader": "Color"
+    },
+    {
+      "name": "mat_normal",
+      "type": "DEFAULT",
+      "ka": [0.08, 0.08, 0.10],
+      "kd": [0.22, 0.55, 0.78],
+      "ks": [0.35, 0.35, 0.35],
+      "shininess": 20.0,
+      "opacity": 1.0,
+      "shader": "Normal"
+    },
+    {
+      "name": "mat_top_texture",
+      "type": "DEFAULT",
+      "ka": [0.10, 0.10, 0.10],
+      "kd": [0.95, 0.95, 0.95],
+      "ks": [0.30, 0.30, 0.30],
+      "shininess": 18.0,
+      "opacity": 1.0,
+      "shader": "Texture"
+    }
+  ],
+  "objects": [
+    {
+      "name": "cub_left",
+      "type": "CUB",
+      "material": "mat_color",
+      "transform": {
+        "translation": [-0.56, -0.50, 0.00],
+        "rotationDeg": [0.0, 4.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "name": "cub_right",
+      "type": "CUB",
+      "material": "mat_normal",
+      "transform": {
+        "translation": [0.56, -0.50, 0.00],
+        "rotationDeg": [0.0, -4.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "name": "cub_top",
+      "type": "CUB",
+      "material": "mat_top_texture",
+      "texture": "textures/bricks.png",
+      "transform": {
+        "translation": [0.00, 0.70, 0.00],
+        "rotationDeg": [12.0, 8.0, 18.0],
+        "scale": [1.0, 1.0, 1.0]
+      }
+    }
+  ]
+}
